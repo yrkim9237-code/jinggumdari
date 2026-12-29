@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>징검다리 길찾기</title>
+<meta name="claude:search" content="징검다리 청소년부 모임 장소인 TCIS 체육관 &amp; 행정동 지하 1층 AB101까지 가는 길을 내비게이션처럼 보여주는 지도 페이지. 걸어서, 버스, 자동차 탭이 있고 버스 정류장과 학교 안 주차장도 표시한다. 학교 근처와 체육관 앞에서 울리는 도착 알림과 내 위치 한 번 보내기를 설정에서 켜고 끌 수 있다. 출발지를 직접 적거나 캐릭터를 지도에 놓아 정할 수 있고, 내 장소로 저장된다. 출발지나 정류장을 고르면 실제 도로를 따라 경로를 찾고, 3D 지도 위에서 캐릭터가 길을 따라 걸어간다. GPS 길안내, 오시는 길, 약도, 찾아오는 길.">
+<meta name="description" content="정문에서 지하 1층 AB101까지, 걸어서·버스·자동차 길 안내">
+<meta property="og:title" content="징검다리 오는 길">
+<meta property="og:description" content="정문에서 지하 1층 AB101까지, 걸어서·버스·자동차 길 안내">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--card:light-dark(#fff6e6,#142a1d);--ink:light-dark(#0f3d24,#fff6e6);--soft:light-dark(#e3e6cf,#234331);--dim:light-dark(#4c6b57,#b5c9b4);--red:#eb1919;--grn:#1c5f38}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--soft);color:var(--ink);font:500 16px/1.4 "IBM Plex Sans KR",sans-serif;overflow:hidden;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,b,.big{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400;margin:0}
+header,footer{position:absolute;left:12px;right:12px;max-width:460px;margin:auto}
+header{top:12px;background:var(--grn);color:#fff6e6;border-radius:22px;padding:14px 18px;display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;box-shadow:0 6px 0 #0f3d24}
+header svg{width:64px;height:64px}
+#dist{font-size:38px;line-height:1.05;display:block}
+#say{font-size:18px;font-weight:700}
+#hint{position:absolute;top:128px;left:0;right:0;margin:auto;width:max-content;max-width:90%;pointer-events:none;background:#0f3d24;color:#fff6e6;font-weight:700;padding:9px 16px;border-radius:99px}
+footer{bottom:12px;background:var(--card);border-radius:22px;padding:14px 16px;display:grid;gap:10px}
+.sum{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.sum .big{font-size:32px;line-height:1.1}.sum span{color:var(--dim);font-weight:700}.sum .big{font-weight:400}
+#go{margin-left:auto;color:light-dark(#c91212,#ff9a90)!important;font-weight:700}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--red)}
+.row{display:flex;gap:8px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:16px;padding:4px}.tabs button{min-height:44px;border-radius:12px;background:none}.tabs button[aria-pressed=true]{background:var(--grn);color:#fff6e6}
+button,.row a,select{font:inherit;font-weight:700;min-height:46px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ff8a2b;outline-offset:2px}
+#play{flex:1;background:var(--red);color:#fff6e6;font:400 21px "Black Han Sans",sans-serif}
+.fab{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;gap:8px}.fab button{display:flex;align-items:center;gap:7px;border-radius:99px;background:var(--card);font-size:15px;box-shadow:0 3px 0 #0f3d2455}.fab svg{width:20px;height:20px}.fab [aria-pressed=true]{background:var(--grn);color:#fff6e6}.fab button{white-space:nowrap}.sheet,header{word-break:keep-all}@media(max-width:430px){.fab{gap:6px}.fab button{padding:0 11px;gap:4px;font-size:14px}.fab svg{width:16px;height:16px}}@media(max-width:380px){.fab button{padding:0 9px;font-size:13px}header{grid-template-columns:52px 1fr!important;gap:12px!important}header svg{width:52px!important;height:52px!important}#dist{font-size:33px!important}}
+#dlg{border:0;padding:0;background:#0f3d24;border-radius:22px;overflow:hidden;width:min(94vw,calc(88dvh*.5625));max-width:none;max-height:none}#dlg::backdrop{background:#0b1a12cc}#dlg video{display:block;width:100%;aspect-ratio:9/16;background:#0f3d24}#vx{position:absolute;z-index:1;right:12px;top:12px;background:#fff6e6;color:#0f3d24;border-radius:99px}
+.sheet{border:0;border-radius:24px;padding:22px 18px 18px;width:min(92vw,400px);background:var(--card);color:var(--ink)}.sheet[open]{display:grid;gap:10px}.sheet::backdrop{background:#0b1a12b3}.sheet h2{font:400 28px/1.15 "Black Han Sans",sans-serif;margin:0 0 4px}.sheet p{margin:0 0 4px;font-weight:700;white-space:pre-line}#from{flex:1;display:flex;align-items:center;gap:8px;text-align:left;overflow:hidden}#fromk{flex:none;background:var(--grn);color:#fff6e6;border-radius:8px;padding:2px 7px;font-weight:700;display:block!important}#fromt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#q{font:700 18px "IBM Plex Sans KR",sans-serif;width:100%;min-height:52px;border:3px solid var(--grn);border-radius:14px;padding:0 14px;background:light-dark(#fff,#0d1f15);color:var(--ink)}#q::placeholder{color:var(--dim);opacity:1}#res{display:grid;gap:6px;max-height:min(46dvh,380px);overflow:auto;align-content:start}#res h3{font-size:14px;margin:6px 2px 0;color:var(--dim)}#res div{display:flex;gap:6px}#res button{flex:1;text-align:left;padding:8px 14px;line-height:1.3}#res button small{display:block;text-align:left}#res .del{flex:0 0 46px;text-align:center;padding:0}#res .put{background:var(--grn);color:#fff6e6}#res .put small{color:#d9e8d2}
+.sheet .ok{background:var(--red);color:#fff6e6}
+.sw{display:flex;align-items:center;gap:14px;text-align:left;padding:13px 14px;font-weight:500;font-size:15px;line-height:1.4}.sw span{flex:1}.sw strong{display:block;font-size:18px}.sw i{flex:none;width:54px;height:32px;border-radius:99px;background:#8a9a86;position:relative}.sw i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff}.sw[aria-checked=true] i{background:#2b8a53}.sw[aria-checked=true] i::after{left:26px}
+#toast{position:absolute;z-index:3;top:144px;left:12px;right:12px;max-width:460px;margin:auto;background:#ffd45c;color:#0f3d24;border-radius:20px;padding:14px 18px;display:grid;gap:2px;box-shadow:0 6px 0 #b98a14}#toast b{font-size:25px;line-height:1.15}#toast span{font-weight:700}
+@media(min-width:820px){#toast{left:20px;right:auto;width:400px;margin:0;top:140px}}
+@media(prefers-reduced-motion:no-preference){#toast{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.7);opacity:0}}}
+.film #toast{display:none!important}
+.row svg{width:20px;height:20px;display:block}
+select{flex:1;font-size:16px;text-overflow:ellipsis}
+.row a{flex:0 0 132px;display:grid;place-items:center;text-decoration:none;text-align:center;font-size:15px;padding:0 6px}
+small{font-size:13px;color:var(--dim);text-align:center}small a{color:inherit}
+[hidden]{display:none!important}
+@media(min-width:820px){header,footer{left:20px;right:auto;width:400px;margin:0}header{top:20px}footer{bottom:20px}#hint{left:440px;right:20px;top:24px}}
+@media(max-height:620px){small{display:none}}
+.film footer{bottom:92px;padding:18px 22px}.film footer>:not(.sum):not(small){display:none}.film header{top:74px;left:20px;right:20px}.film footer{left:20px;right:20px}.film #hint{display:none}
+#title{position:absolute;inset:62px 0 auto;text-align:center;color:#fff6e6;display:none}
+</style></head><body>
+<canvas id="map" role="img" aria-label="TCIS 체육관 & 행정동까지 가는 길 3D 지도"></canvas>
+<header aria-live="polite"><svg id="arrow" viewBox="0 0 64 64" fill="none" stroke="#fff6e6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="ap" d="M32 56V10M14 28 32 10 50 28"/></svg><div><h1 id="dist">지도 불러오는 중</h1><span id="say">징검다리 오는 길</span></div></header>
+<div id="hint" role="status" hidden></div>
+<dialog id="dlg" aria-label="학교 안 길 3D 영상"><button id="vx" aria-label="닫기">닫기</button><video id="mv" src="walk.mp4" poster="walk.jpg" controls playsinline preload="none"></video></dialog>
+<dialog id="set" class="sheet" aria-labelledby="seth"><h2 id="seth">설정</h2>
+<button class="sw" id="bell" role="switch" aria-checked="true"><span><strong>도착 알림</strong>학교 근처와 체육관 &amp; 행정동 문 앞에서 소리와 진동으로 알려줘요</span><i></i></button>
+<button class="sw" id="sendsw" role="switch" aria-checked="false" hidden><span><strong>위치 보내기</strong>켜면 지도에 ‘위치 보내기’ 버튼이 나와요. 내가 누를 때만 한 번 보내요</span><i></i></button>
+<button class="ok" data-x>닫기</button></dialog>
+<dialog id="pickd" class="sheet" aria-labelledby="pkh"><h2 id="pkh">어디서 출발해요?</h2>
+<input id="q" type="text" enterkeyhint="search" autocomplete="off" maxlength="20" aria-labelledby="pkh">
+<div id="res"></div><button data-x>닫기</button></dialog>
+<dialog id="share" class="sheet" aria-labelledby="shh"><h2 id="shh">위치 찾는 중</h2><p id="sht"></p>
+<button class="ok" id="shgo">카톡이나 문자로 보내기</button><button id="shcp">글 복사하기</button><button data-x>닫기</button></dialog>
+<div id="toast" role="alert" hidden><b id="tt"></b><span id="ts"></span></div>
+<footer>
+<div class="fab"><button id="vid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span>3D 영상</span></button><button id="gps" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>내 위치</span></button><button id="send" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg><span>위치 보내기</span></button><button id="setb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>설정</span></button></div>
+<div class="tabs" role="group" aria-label="오는 방법"><button data-m="walk" aria-pressed="true">걸어서</button><button data-m="bus" aria-pressed="false">버스</button><button data-m="car" aria-pressed="false">자동차</button></div>
+<div class="row"><button id="from" aria-haspopup="dialog"><small id="fromk">출발</small><span id="fromt"></span></button><a id="link" target="_blank" rel="noopener" href="#"></a></div>
+<div class="sum"><span class="big" id="min" style="color:var(--ink)">-</span><span id="left"></span><span id="go"></span></div>
+<input type="range" id="seek" min="0" max="1000" value="0" aria-label="경로 위치">
+<div class="row"><button id="prev" aria-label="이전 안내"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 3h3v14H3zM17 3v14L7 10z"/></svg></button><button id="play">안내 시작</button><button id="next" aria-label="다음 안내"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M14 3h3v14h-3zM3 3v14l10-7z"/></svg></button></div>
+<small><span id="note">용산2로 77</span> <a href="https://map.naver.com/p/search/%EB%8C%80%EC%A0%84%20%EC%9C%A0%EC%84%B1%EA%B5%AC%20%EC%9A%A9%EC%82%B02%EB%A1%9C%2077" target="_blank" rel="noopener">네이버 지도</a><br>지도 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, Overture Maps</small>
+</footer>
+<script>{
+const $=i=>document.getElementById(i),cv=$('map'),g=cv.getContext('2d'),film=location.hash=='#film';
+if(film)document.documentElement.classList.add('film');
+const D={RED:'#EB1919',CRM:'#FFF6E6',INK:'#0F3D24',GRN:'#226D41',YEL:'#FFD45C'};
+const DAY={gnd:'#EEEAD6',p:'#C5D8AE',w:'#9CCBD3',s:'#F5D9A8',t:'#A9C98F',d:'#CFAE8A',y:'#F0A98A',road:'#FFFFFF',edge:'#D3CFB9',foot:'#DCD6BE',top:'#FBF8EC',w1:'#D8D3BE',w2:'#C6C1AB',txt:'#0F3D24',halo:'#FFFDF4',sky:'#BFE0DF'};
+const NIGHT={gnd:'#16261D',p:'#1F3F2B',w:'#1C4650',s:'#4A3D22',t:'#2A4F33',d:'#5A4634',y:'#6E3E30',road:'#45604F',edge:'#22382B',foot:'#2C4336',top:'#34493C',w1:'#283B30',w2:'#203127',txt:'#FFF6E6',halo:'#101D16',sky:'#0B1711'};
+const dark=()=>{const t=document.documentElement.dataset.theme;return !film&&(t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches)};
+const HX=-23,HY=6,GATE=[-193,11],LOT=[-144,-6],END=[-29, 5.2],STARTS=[['대전용산고등학교',-250,500],['현대프리미엄아울렛',-100,669],['용산초등학교',-380,400],['배울1로·용산2로 교차로',-208,-27]];
+const LM=[['대전용산고',-306,536],['용산초',-408,433],['현대프리미엄아울렛',-88,770],['TCIS',-110,45]];
+const mix=(a,b,k)=>a+(b-a)*k,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),io=x=>x*x*(3-2*x),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+let spots=[],drag=null,bb=null,naming='',stops=[],lots=[],way='walk',roads=[],blds=[],nat=[],G=new Map,pts=[],W=0,H=0,dpr=1;
+let R=null,s=0,mode='over',view=0,playing=false,picking=false,T=0,cam;
+// the way on foot inside the school, same as the 3D video: metres, then [metres walked, turn, words]
+const CAMP=[[-177.6,13.8],[-176.2,15.4],[-174.8,16.9],[-173.5,18.5],[-172.2,20.1],[-171,21.8],[-169.8,23.5],[-168.7,25.2],[-167.6,26.9],[-166.4,28.6],[-165.4,30.4],[-164.4,32.3],[-163.4,34.1],[-162.2,35.8],[-160.7,37.2],[-158.9,38.1],[-157,38.5],[-155,38.7],[-152.9,38.6],[-150.9,38.3],[-148.8,37.9],[-146.8,37.3],[-144.9,36.7],[-142.9,35.9],[-141.1,35],[-139.3,34],[-137.5,32.9],[-135.9,31.7],[-134.3,30.3],[-133,28.7],[-132,26.9],[-131.7,24.8],[-131.7,22.8],[-131.8,20.7],[-132,18.6],[-132.4,16.6],[-132.8,14.6],[-133.2,12.5],[-133.6,10.5],[-133.8,8.4],[-133.9,6.4],[-133.8,4.3],[-133.2,2.4],[-131.7,0.9],[-129.9,0],[-128,-0.9],[-126.1,-1.7],[-124.2,-2.4],[-122.2,-3],[-120.2,-3.7],[-118.3,-4.5],[-116.5,-5.5],[-114.8,-6.7],[-113.2,-8],[-111.6,-9.3],[-109.9,-10.5],[-108.1,-11.4],[-106.1,-11.9],[-104,-12.3],[-102,-12.8],[-100,-13.3],[-98,-13.8],[-96,-14.3],[-94,-15],[-92,-15.4],[-90,-15.2],[-87.9,-14.8],[-85.9,-14.3],[-83.9,-13.8],[-81.9,-13.2],[-80,-12.5],[-78,-11.8],[-76.2,-10.9],[-74.4,-9.8],[-72.7,-8.7],[-71,-7.5],[-69.1,-6.5],[-67.2,-5.8],[-65.1,-5.7],[-63.1,-6],[-61.1,-6.6],[-59.1,-7.2],[-57.2,-7.9],[-55.3,-8.8],[-53.5,-9.8],[-51.6,-10.6],[-49.6,-10.3],[-48,-9],[-46.8,-7.3],[-45.6,-5.6],[-44.5,-3.8],[-43.2,-2.2],[-41.6,-0.9],[-39.8,0.1],[-37.9,1],[-36.2,2.1],[-34.6,3.4],[-32.9,4.7],[-31,5.4],[-29,5.2]],STEPS=[[28,0,"경비실 옆을 지나요"],[50,0,"횡단보도를 건너요"],[80,90,"TCIS 글자 모퉁이에서 왼쪽으로"],[120.2,0,"강당(PAC) 문으로 들어가요"],[128.5,0,"반대편 문으로 그대로 나가요"],[158.5,0,"놀이터를 지나요"],[196.1,90,"체육관 & 행정동 문으로 들어가요"]];
+// ---------- map data ----------
+const quad=(a,b,w)=>{const l=dist(a,b)||1,nx=-(b[1]-a[1])/l*w,ny=(b[0]-a[0])/l*w;return[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]]};
+const oct=(p,w)=>[...Array(8)].map((_,i)=>[p[0]+Math.cos(-i*Math.PI/4)*w,p[1]+Math.sin(-i*Math.PI/4)*w]);
+const ribbon=(p,w)=>{const o=[];for(let i=1;i<p.length;i++)o.push(quad(p[i-1],p[i],w));for(const q of p)o.push(oct(q,w));return o};
+const WID={secondary:6,tertiary:5,residential:4,living_street:3,service:2.6};
+const sch=p=>p[0]>-190&&p[0]<160&&p[1]<110&&p[1]>-160; // school grounds
+function load(rows){for(const r of rows){if(r[0]=='r'){const[,c,n,p,ow]=r,car=!/path|foot|cycle|steps|track/.test(c);if(c!='trunk'){for(let i=1;i<p.length;i++){if(c=='service'&&[p[i-1],p[i]].some(q=>dist(q,[-167,96])<10))continue; // north drive: always send people through the front gate
+const a=p[i-1]+'',b=p[i]+'',d=dist(p[i-1],p[i])*(sch(p[i])||WID[c]>2.6?1:1.7);for(const[u,v,q,dr]of[[a,b,p[i-1],1],[b,a,p[i],-1]]){if(!G.has(u))G.set(u,{p:q,e:[]});G.get(u).e.push([v,d,n,car&&ow!=-dr,/secondary|tertiary/.test(c)?1:2])}}}
+  let l=0;for(let i=1;i<p.length;i++)l+=dist(p[i-1],p[i]);const m=p[p.length>>1];roads.push({c,n,p,l,m,w:WID[c]||1.3})}
+ else if(r[0]=='b'){let[,h,n,p]=r,cx=0,cy=0,ar=0;p.forEach((q,i)=>{const z=p[(i+1)%p.length];cx+=q[0]/p.length;cy+=q[1]/p.length;ar+=q[0]*z[1]-z[0]*q[1]});if(ar<0)p=p.slice().reverse();ar=Math.abs(ar)/2;blds.push({h:h||(n.startsWith('TCIS')?14:/^\d{3,4}$/.test(n)?26:ar>3000?18:9),n,p,cx,cy,goal:n=='TCIS Athletics and Administration'})}
+ else if(r[0]=='l')spots.push({n:r[1],p:r[2]});else if(r[0]=='s')stops.push({n:r[1],id:r[2],p:r[3]});else if(r[0]=='p')lots.push({c:r[1],p:r[2]});else nat.push({k:r[1],p:r[3]})}
+ nat.push({k:'d',p:[[-91.4,-5.9],[-97,-25.3],[-71.1,-33],[-64.4,-8.5]]},{k:'y',p:[[-64.4,12.2],[-69.1,.6],[-39.2,-11],[-34.5,-1.7]]});
+ for(const[n,h,p]of[['PAC',9,[[-101.5,-3.9],[-105.6,-20.3],[-96.8,-22.8],[-92.9,-6.5]]],['PAC',10,[[-66.1,-9],[-72.5,-31.5],[-58.4,-32.8],[-53.2,-12.8]]],['경비실',5,[[-154.3,46.4],[-155.5,41.3],[-141.4,37.4],[-140.2,42.9]]]])blds.push({h,n,p,cx:p.reduce((a,q)=>a+q[0]/4,0),cy:p.reduce((a,q)=>a+q[1]/4,0),goal:false});
+ nat.sort((a,b)=>'swptdy'.indexOf(a.k)-'swptdy'.indexOf(b.k));
+}
+// shortest path tree from the destination; cars keep to roads and one-way directions
+function solve(){const car=way=='car',rev=new Map;for(const[u,v]of G){v.d=1e10;v.to=null;for(const[w,l0,n,ok,pen]of v.e){if(car&&!ok)continue;const l=car?l0*pen:l0;if(!rev.has(w))rev.set(w,[]);rev.get(w).push([u,l,n])}}
+ let e,m=1e9;for(const[k,v]of G){const d=dist(v.p,car?LOT:GATE);if(d<m){m=d;e=k}}G.get(e).d=0;const Q=[[0,e]];
+ while(Q.length){let i=0;for(let j=1;j<Q.length;j++)if(Q[j][0]<Q[i][0])i=j;const[d,u]=Q.splice(i,1)[0];if(d>G.get(u).d)continue;for(const[v,w,n]of rev.get(u)||[]){const V=G.get(v);if(d+w<V.d){V.d=d+w;V.to=u;V.n=n;Q.push([V.d,v])}}}}
+function hook(q){let b=null,m=1e9;for(const v of G.values())for(const[w,,n,ok]of v.e){if(way=='car'&&!ok)continue;const c=G.get(w);if(c.d>1e9)continue;const A=v.p,B=c.p,l=dist(A,B)||1,k=cl(((q[0]-A[0])*(B[0]-A[0])+(q[1]-A[1])*(B[1]-A[1]))/(l*l)),p=[mix(A[0],B[0],k),mix(A[1],B[1],k)],d=dist(p,q),z=d+(c.d+(1-k)*l)*1e-4;if(z<m-1e-9){m=z;b={p,k:w,n,d}}}return b}
+const near=q=>{let b,m=1e9;for(const[k,v]of G){const d=dist(v.p,q);if(d<m&&v.d<1e9){m=d;b=k}}return b};
+const CL=[0];CAMP.forEach((p,i)=>{if(i)CL.push(CL[i-1]+dist(CAMP[i-1],p))});
+function route(q){let lead=0,k=near(q),ci=0,ni=0,nd=1e9;const P=[],N=[];CAMP.forEach((c,i)=>{const d=dist(c,q);if(d<nd){nd=d;ni=i}});
+ // already on the school grounds: join the way inside instead of going back to the gate
+ const inn=sch(q)&&nd<70&&q[0]>-186&&way!='car';if(inn){ci=ni;P.push(q);N.push('')}else{const h=hook(q);if(h){if(h.d>4){P.push(q);N.push('')}P.push(h.p);N.push(h.n||'');lead=P.length-1;k=h.k}}while(k&&!inn){const v=G.get(k);P.push(v.p);N.push(v.n||'');k=v.to}
+ const no=P.length;if(way=='car'){const m=[-128,-4];ci=CAMP.reduce((b,c,i)=>dist(c,m)<dist(CAMP[b],m)?i:b,0)}
+ for(let i=ci;i<CAMP.length;i++){P.push(CAMP[i]);N.push('')}
+ const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+dist(P[i-1],P[i]));const len=L.at(-1);R={P,N,L,len,turns:[],park:way=='car'?L[no-1]:0};
+ let inside=false;
+ for(let i=1;i<no-(way=='car'?1:0);i++){if(inn)break;if(i<=lead)continue;const A=at(L[i]-14),B=at(L[i]+14),C=P[i];let a=Math.atan2(B[1]-C[1],B[0]-C[0])-Math.atan2(C[1]-A[1],C[0]-A[0]);a=Math.atan2(Math.sin(a),Math.cos(a))*180/Math.PI;const gate=!inside&&!N[i]&&N[i-1]=='용산2로'&&sch(at(L[i]+12));
+  if(Math.abs(a)>38||gate){const p=R.turns.at(-1);if(p&&L[i]-p.s<24){if(Math.abs(a)>Math.abs(p.a)&&!p.gate){p.a=a;p.s=L[i]}if(gate){p.gate=1;inside=true}continue}
+   let n='';for(let j=i;j<P.length&&L[j]<L[i]+40;j++)if(N[j]){n=N[j];break}R.turns.push({s:L[i],a,n,gate});if(gate)inside=true}}
+ if(way=='car')R.turns.push({s:R.park,a:0,txt:'정문 옆 주차장에 세우고 걸어가요'});for(const[m,a,t]of STEPS){const d=L[no]+m-CL[ci];if(m>CL[ci]+3)R.turns.push({s:d,a,txt:t})}
+ R.turns.push({s:len,a:0,end:1});s=0}
+function at(d){const{P,L,len}=R;d=cl(d,0,len);let lo=0,hi=L.length-1;while(hi-lo>1){const m=lo+hi>>1;L[m]<=d?lo=m:hi=m}const k=(d-L[lo])/((L[hi]-L[lo])||1);return[mix(P[lo][0],P[hi][0],k),mix(P[lo][1],P[hi][1],k)]}
+function head(d){let x=0,y=0;for(let k=-3;k<=5;k++){const a=at(d+k*7-4),b=at(d+k*7+4);x+=b[0]-a[0];y+=b[1]-a[1]}return Math.atan2(x,y)}
+// ---------- camera ----------
+function setCam(){const wide=W>=820&&!film,p=at(s);
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of [...R.P,[60,60]]){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+ if(picking){x0=-760;x1=420;y0=-480;y1=860}{const t=[x0,x1,y0,y1];if(!bb||film||reduce)bb=t;else if(!drag)bb=bb.map((v,i)=>Math.abs(v-t[i])<.5?t[i]:mix(v,t[i],.2));moving=bb.some((v,i)=>v!=t[i]);[x0,x1,y0,y1]=bb}
+ const f=H*.95,top=film?270:wide?90:mode=='over'?250:205,bot=film?210:wide?40:Math.min(350,H*.43),lx=wide?430:0,vw=W-lx-50,vh=Math.max(120,H-top-bot-40);
+ const zo=f/Math.min(vw/(x1-x0+90),vh/(y1-y0+90));
+ const arr=io(cl((s-(R.len-45))/45)),k=io(view);
+ const tgt=[mix(p[0],HX,arr*.75),mix(p[1],HY,arr*.75)];
+ const over={x:(x0+x1)/2,y:(y0+y1)/2,h:0,t:Math.PI/2,d:zo,cx:lx+(W-lx)/2,cy:top+(H-top-bot)/2},hd=head(s),drv={x:tgt[0],y:tgt[1],h:hd,t:mix(.78,.86,arr),d:mix(W<600?190:165,185,arr),cx:lx+(W-lx)/2,cy:film?H*.62:wide?H*.62:top+(H-top-bot)*.68};
+ cam={f};for(const q of['x','y','h','t','cx','cy'])cam[q]=mix(over[q],drv[q],k);cam.d=Math.exp(mix(Math.log(over.d),Math.log(drv.d),k));
+ cam.sh=Math.sin(cam.h);cam.ch=Math.cos(cam.h);cam.ct=Math.cos(cam.t);cam.st=Math.sin(cam.t)}
+const C3=(x,y,z=0)=>{const a=x-cam.x,b=y-cam.y,rx=a*cam.ch-b*cam.sh,fy=a*cam.sh+b*cam.ch+cam.d*cam.ct,hz=cam.d*cam.st-z;return[rx,hz*cam.ct-fy*cam.st,fy*cam.ct+hz*cam.st]};
+const S2=c=>[cam.cx+cam.f*c[0]/c[2],cam.cy+cam.f*c[1]/c[2]],NZ=12;
+const proj=(x,y,z)=>{const c=C3(x,y,z);return c[2]<NZ?null:[...S2(c),cam.f/c[2]]};
+function poly(p,z=0){let c=p.map(q=>C3(q[0],q[1],q[2]??z));if(c.some(q=>q[2]<NZ)){const o=[];for(let i=0;i<c.length;i++){const a=c[i],b=c[(i+1)%c.length];if(a[2]>=NZ)o.push(a);if((a[2]>=NZ)!=(b[2]>=NZ)){const k=(NZ-a[2])/(b[2]-a[2]);o.push([0,1,2].map(j=>mix(a[j],b[j],k)))}}c=o}if(c.length<3)return;const o=c.map(S2);if(o.every(v=>v[0]<0)||o.every(v=>v[0]>W)||o.every(v=>v[1]<0)||o.every(v=>v[1]>H))return;o.forEach((v,i)=>{i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1])});g.closePath()}
+const fill=(c,fn)=>{g.fillStyle=c;g.beginPath();fn();g.fill()};
+const far=()=>view>.5?560:1e5;
+// ---------- drawing ----------
+const body=new Image;let tint;
+function mascot(x,y,h,rot,sq){if(!tint)return;const w=h*tint.width/tint.height;g.save();g.translate(x,y);g.rotate(rot);g.scale(1+sq*.7,1-sq);g.drawImage(tint,-w/2,-h,w,h);g.restore()}
+function label(t,x,y,size,col,halo,font='700 '+size+'px "IBM Plex Sans KR",sans-serif'){g.font=font;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=size*.34;g.strokeStyle=halo;g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
+function car(p,h){const ux=Math.sin(h),uy=Math.cos(h),k=2.6,P=(f,r,z)=>[p[0]+(ux*f+uy*r)*k,p[1]+(uy*f-ux*r)*k,z*k];
+ const bx=(f0,f1,w,z0,z1,top,side)=>{const q=[[f0,-w],[f1,-w],[f1,w],[f0,w]];q.map((a,i)=>[a,q[(i+1)%4]]).map(([a,b])=>[C3(...P((a[0]+b[0])/2,(a[1]+b[1])/2,0))[2],a,b]).sort((a,b)=>b[0]-a[0]).forEach(([,a,b])=>fill(side,()=>poly([P(...a,z0),P(...b,z0),P(...b,z1),P(...a,z1)])));fill(top,()=>poly(q.map(a=>P(...a,z1))))};
+ fill('rgba(15,61,36,.3)',()=>poly([[-2.6,-1.3],[2.6,-1.3],[2.6,1.3],[-2.6,1.3]].map(a=>P(...a,0))));bx(-2.2,2.2,1,.25,1,D.YEL,'#D9A92B');bx(-1.5,.8,.85,1,1.7,D.CRM,D.INK)}
+const tag=(t,x,y,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x-13,y-13,26,26,7);g.fill();g.fillStyle='#fff';g.font='700 16px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+1)};
+function draw(){if(!R)return;const C=dark()?NIGHT:DAY;setCam();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=C.gnd;g.fillRect(0,0,W,H);
+ const F=far(),nr=(x,y,r=0)=>Math.hypot(x-cam.x,y-cam.y)<F+r;
+ for(const n of nat)fill(C[n.k],()=>poly(n.p));
+ const vis=roads.filter(r=>nr(r.m[0],r.m[1],r.l/2));for(const r of vis)if(view>=.02)r.rb??=[ribbon(r.p,r.w),ribbon(r.p,r.w+1)];
+ const big=vis.filter(r=>r.w>2);const flat=view<.02,ln=(a,w,c)=>{g.strokeStyle=c;g.lineWidth=w*2*cam.f/cam.d;g.lineCap=g.lineJoin='round';g.beginPath();for(const r of a)r.p.forEach((q,i)=>{const v=S2(C3(q[0],q[1]));i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1])});g.stroke()};
+ if(flat){ln(vis.filter(r=>r.w<2),1.3,C.foot);for(const w of[2.6,3,4,5,6])ln(big.filter(r=>r.w==w),w+1.4,C.edge);for(const w of[2.6,3,4,5,6])ln(big.filter(r=>r.w==w),w,C.road)}
+ else{fill(C.foot,()=>vis.forEach(r=>r.w<2&&r.rb[0].forEach(q=>poly(q))));fill(C.edge,()=>big.forEach(r=>r.rb[1].forEach(q=>poly(q))));fill(C.road,()=>big.forEach(r=>r.rb[0].forEach(q=>poly(q))))}
+ for(const l of lots)fill(dark()?'#2f4c66':'#BFD3E6',()=>poly(l.p));
+ // route
+ const wd=mix(cam.d/150,3.6,io(view)),cut=(a,b)=>{const o=[at(a)];for(let i=0;i<R.P.length;i++)if(R.L[i]>a&&R.L[i]<b)o.push(R.P[i]);o.push(at(b));return o};
+ if(s>1){const q=ribbon(cut(0,s),wd*.8);fill(dark()?'#6d8a76':'#B9BFA6',()=>q.forEach(z=>poly(z)))}
+ if(s<R.len-1){const p=cut(s,R.len);const a=ribbon(p,wd*1.45),b=ribbon(p,wd);fill(D.CRM,()=>a.forEach(z=>poly(z)));fill(D.RED,()=>b.forEach(z=>poly(z)));
+  if(view>.6)fill('#FFF6E6',()=>{for(let d=Math.ceil((s+8)/16)*16;d<Math.min(R.len-6,s+260);d+=16){const m=at(d),h=Math.atan2(...(q=>[q[0]-m[0],q[1]-m[1]])(at(d+3))),ux=Math.sin(h),uy=Math.cos(h);poly([[m[0]+ux*3,m[1]+uy*3],[m[0]-ux*1.6+uy*2.3,m[1]-uy*1.6-ux*2.3],[m[0]-ux*.2,m[1]-uy*.2],[m[0]-ux*1.6-uy*2.3,m[1]-uy*1.6+ux*2.3]])}})}
+ const m=at(s),mp=proj(m[0],m[1]);
+ // ground ring under the walker
+ if(view>.4){g.globalAlpha=.9;fill(D.CRM,()=>poly(oct(m,6)));fill(D.GRN,()=>poly(oct(m,4.6)));g.globalAlpha=1;const q=(T*.8)%1;g.globalAlpha=(1-q)*.35;fill(D.RED,()=>poly(oct(m,8+q*14)));g.globalAlpha=1}
+ // buildings, far to near
+ const ex=cl((Math.PI/2-cam.t)*3),L=blds.filter(b=>nr(b.cx,b.cy,60)).map(b=>[C3(b.cx,b.cy)[2],b]).filter(b=>b[0]>-60).sort((a,b)=>b[0]-a[0]);
+ const pulse=.5+.5*Math.sin(T*5);let walked=false;
+ const walker=()=>{walked=true;if(view<=.4||!mp)return;if(way=='car'&&s<R.park-1){car(m,head(s));return}const hop=playing||film?Math.abs(Math.sin(T*Math.PI*2)):0,mv=s>0&&s<R.len?1:0;mascot(mp[0],mp[1]-hop*mv*mp[2]*5+4,cl(mp[2]*24,70,film?150:130),mv*Math.sin(T*Math.PI*2)*.06,mv?(1-hop)*.06:.02*Math.sin(T*6))};
+ for(const[z,b]of L){if(!walked&&mp&&z<C3(m[0],m[1])[2])walker();const h=b.h*ex*(b.goal?1:.62),near=view>.5&&!b.goal&&z<cam.d+25&&Math.hypot(b.cx-m[0],b.cy-m[1])<95;g.globalAlpha=near?.35:1;
+  if(h>.5)for(let i=0;i<b.p.length;i++){const a=b.p[i],c=b.p[(i+1)%b.p.length],mx=(a[0]+c[0])/2,my=(a[1]+c[1])/2,nx=c[1]-a[1],ny=a[0]-c[0],ox=cam.x-cam.sh*cam.d*cam.ct-mx,oy=cam.y-cam.ch*cam.d*cam.ct-my;if(nx*ox+ny*oy<0)continue;const lt=(nx*.6+ny*.8)/(Math.hypot(nx,ny)||1);fill(b.goal?(lt>0?'#C51212':'#A50E0E'):lt>0?C.w1:C.w2,()=>poly([[a[0],a[1],0],[c[0],c[1],0],[c[0],c[1],h],[a[0],a[1],h]]))}
+  fill(b.goal?D.RED:C.top,()=>poly(b.p,h));if(b.goal){g.strokeStyle=D.YEL;g.globalAlpha=.4+.6*pulse;g.lineWidth=4;g.beginPath();poly(b.p,h);g.stroke()}g.globalAlpha=1}
+ if(!walked)walker();
+ // haze
+ const hz=g.createLinearGradient(0,0,0,H*.34);hz.addColorStop(0,C.sky);hz.addColorStop(1,C.sky+'00');if(view>.05){g.globalAlpha=io(view);g.fillStyle=hz;g.fillRect(0,0,W,H*.34);g.globalAlpha=1}
+ // labels
+ const used=[],free=(x,y,w,h)=>{if(x<w/2||x>W-w/2||y<(film?210:W<820?128:20)||y>H-20)return false;for(const u of used)if(Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<(u[3]+h)/2)return false;used.push([x,y,w,h]);return true};
+ const hp=proj(HX,HY,15*ex);const nt=R.turns.find(t=>t.s>s+2);
+ if(mp)used.push([mp[0],mp[1]-50,110,120]);
+ if(hp){used.push([hp[0],hp[1]-60,190,130])}
+ if(nt&&!nt.end&&view>.6){const q=at(nt.s),v=proj(q[0],q[1],0);if(v&&nt.s-s<420){const y=v[1]-64-Math.abs(Math.sin(T*4))*7;used.push([v[0],y,80,90]);g.fillStyle=D.INK;g.beginPath();g.moveTo(v[0]-11,y+24);g.lineTo(v[0]+11,y+24);g.lineTo(v[0],y+56);g.fill();g.beginPath();g.arc(v[0],y,32,0,7);g.fillStyle=D.INK;g.fill();g.save();g.translate(v[0]-21,y-21);g.scale(.66,.66);g.strokeStyle=D.YEL;g.lineWidth=9;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(icon(nt)));g.restore()}}
+ const TG=way=='car'?lots.map(l=>['P','',l.c,'#2368B0']):way=='bus'?stops.map(o=>['B',o.id==(START.id)?o.n:'',o.p,'#2368B0']):[];
+ for(const[t,n,q,c]of TG){const v=proj(q[0],q[1]);if(v&&nr(...q)&&free(v[0],v[1],28,28)){tag(t,v[0],v[1],c);if(n&&view<.5&&free(v[0],v[1]+27,n.length*15,24))label(n,v[0],v[1]+27,14,C.txt,C.halo)}}
+ if(view>.5&&!film)for(const[t,x,y]of [['학교 정문',-188,10],['경비실',-148,42],['강당 문',-102,-12.8],['놀이터',-56,3],['체육관 & 행정동',-29,5.2]]){const v=proj(x,y,1);if(v&&nr(x,y)&&v[1]>(W<820?125:20)&&Math.hypot(x-cam.x,y-cam.y)<170){const w=t.length*14+18,yy=v[1]-22;g.fillStyle=D.CRM;g.beginPath();g.moveTo(v[0]-7,yy+10);g.lineTo(v[0]+7,yy+10);g.lineTo(v[0],v[1]);g.fill();g.beginPath();g.roundRect(v[0]-w/2,yy-13,w,26,9);g.fill();g.fillStyle=D.INK;g.font='700 14px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,v[0],yy+1)}}
+ for(const[t,x,y]of LM){if(t=='TCIS'&&view>.5)continue;const v=proj(x,y,20*ex);if(v&&nr(x,y)&&free(v[0],v[1],t.length*15+16,26))label(t,v[0],v[1],16,D.INK==C.txt?'#A3480B':'#FFC98A',C.halo)}
+ for(const r of vis.filter(r=>r.n&&/로$|길$/.test(r.n)&&r.l>40).sort((a,b)=>b.w-a.w||b.l-a.l)){const v=proj(r.m[0],r.m[1]);if(v&&v[2]>(view>.5?1.1:0)&&free(v[0],v[1],r.n.length*(view>.5?15:26)+20,view>.5?26:70))label(r.n,v[0],v[1],14,C.txt,C.halo)}
+ // destination pin
+ if(hp&&!(view>.6&&hp[1]<(film?250:W<820?200:60))){const y=hp[1]-10-Math.abs(Math.sin(T*3))*8,k=1;g.fillStyle=D.INK;g.beginPath();g.moveTo(hp[0]-15,y-34);g.lineTo(hp[0]+15,y-34);g.lineTo(hp[0],y);g.fill();const bx=W>400||hp[0]>0&&hp[0]<W?cl(hp[0],96,W-96):hp[0];g.beginPath();g.roundRect(bx-86,y-96,172,66,18);g.fill();g.textAlign='center';g.textBaseline='middle';g.fillStyle=D.YEL;g.font='400 31px "Black Han Sans",sans-serif';g.fillText('AB101',bx,y-73);g.fillStyle=D.CRM;g.font='700 14px "IBM Plex Sans KR",sans-serif';g.fillText('지하 1층',bx,y-46)}
+ if(view<=.4){const q=proj(R.P[0][0],R.P[0][1]);g.fillStyle=D.CRM;g.beginPath();g.arc(q[0],q[1],13,0,7);g.fill();g.fillStyle=D.GRN;g.beginPath();g.arc(q[0],q[1],8,0,7);g.fill();if(drag){g.fillStyle='rgba(15,61,36,.35)';g.beginPath();g.ellipse(q[0],q[1],20,8,0,0,7);g.fill()}
+  mascot(q[0],q[1]-(drag?20:6),drag?92:78,drag?.06*Math.sin(T*14):0,.02*Math.sin(T*6));
+  if(!film&&!drag&&!moved){const a=.5+.5*Math.sin(T*3);g.strokeStyle=D.RED;g.lineWidth=3;g.globalAlpha=1-a*.6;g.beginPath();g.arc(q[0],q[1]-40,48+a*7,0,7);g.stroke();g.globalAlpha=1}}
+}
+// ---------- guidance text ----------
+const icon=t=>t.end?'M32 58C14 36 12 30 12 24a20 20 0 0 1 40 0c0 6-2 12-20 34ZM32 24v.1':Math.abs(t.a)<=30?'M32 56V10M14 28 32 10 50 28':t.a>0?'M50 56V34Q50 24 40 24H12M28 8 12 24 28 40':'M14 56V34Q14 24 24 24H52M36 8 52 24 36 40';
+const name=t=>t.txt?t.txt:t.end?'지하 1층 AB101 도착':(t.gate?'학교 정문으로 ':'')+(Math.abs(t.a)<=30?'직진':t.a>0?'좌회전':'우회전')+(!t.gate&&t.n?', '+t.n:'');
+const set=(e,v)=>{if(e.textContent!=v)e.textContent=v};
+function ui(){if(!R)return;hint();const PM=67,left=R.len-s,t=R.turns.find(t=>t.s>s+2),tm=a=>Math.max(0,R.park-a)/400+(R.len-Math.max(a,R.park))/PM,mn=Math.max(1,Math.round(tm(0))),lm=Math.max(1,Math.ceil(tm(s)));
+ const over=mode=='over';
+ if(live?.far){const d=dist(live.p,END);set($('dist'),'아직 멀어요');set($('say'),'학교까지 직선 '+(d/1000).toFixed(1)+'km. 카카오로 먼저 와요');$('ap').setAttribute('d',icon({end:1}))}
+ else if(over){set($('dist'),'징검다리 오는 길');set($('say'),START.n+'에서 '+(R.len<1000?Math.round(R.len/10)*10+'m':(R.len/1000).toFixed(1)+'km'));$('ap').setAttribute('d',icon({end:1}))}
+ else if(left<=2){set($('dist'),'도착!');set($('say'),'문 안으로 쭉, 지하 1층 AB101');$('ap').setAttribute('d',icon({end:1}))}
+ else{const d=t.s-s;set($('dist'),d<12?'지금':Math.round(d/10)*10+'m 앞');set($('say'),name(t));$('ap').setAttribute('d',icon(t))}
+ if(left<=2)set($('note'),'1층처럼 보여도 지하 1층(B1)이에요.');else if(START.note)set($('note'),START.note);
+ set($('min'),left<=2?'AB101':(way=='car'&&s<R.park-1?'차로 ':way=='bus'?'내려서 ':'걸어서 ')+(over?mn:lm)+'분');set($('left'),left<=2?'지하 1층':left<1000?Math.round(left/10)*10+'m':(left/1000).toFixed(1)+'km');
+ const g0=11*60+15-mn-5;set($('go'),left<=2?'일요일 11:15':`${g0/60|0}:${String(g0%60).padStart(2,'0')}${way=='bus'?'':' '}${way=='bus'?'까지 하차':'출발 추천'}`);
+ if(document.activeElement!=$('seek')||playing)$('seek').value=s/R.len*1000;
+ set($('play'),watch!=null?'GPS 끄고 미리보기':playing?'잠깐 멈춤':left<=2?'처음부터 다시':over?'안내 시작':'계속 가기')}
+const speed=()=>{let v=34;for(const t of R.turns){const d=Math.abs(t.s-s);if(d<45)v=Math.min(v,t.end?9+d*.5:13+d*.45)}return v};
+function step(dt){T+=dt;const tv=mode=='over'?0:1;view=reduce?tv:cl(view+Math.sign(tv-view)*dt/1.5);if(Math.abs(view-tv)<dt)view=tv;if(playing&&view>.85){s=Math.min(R.len,s+speed()*(film?1.6:1)*dt);zones(at(s));if(s>=R.len)playing=false}
+ if(live&&!live.far&&live.s!=null)s=mix(s,live.s,Math.min(1,dt*2.5))}
+const reduce=!film&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr}
+let moved=false;
+const hint=()=>{const t=picking?(naming?'‘'+naming+'’ 위치를 누르거나 캐릭터를 옮겨요':'출발할 곳을 누르거나 캐릭터를 옮겨요'):mode=='over'&&!moved&&!live?(way=='bus'?'캐릭터를 끌어서 정류장을 골라요':'캐릭터를 끌어서 출발할 곳에 놓아요'):'';$('hint').hidden=!t;set($('hint'),t)};
+const pick=v=>{picking=v;if(!v)naming='';hint()};
+let moving=false,START={},live=null,last=0,watch=null,lock=null,ac=null,bell=true,fired={},tm=0;
+try{bell=localStorage.getItem('bell')!='off'}catch{}
+const BUS={'한국방송통신대학교':'918, 첨단1','푸르지오하임1,2단지':'702, 712, 802','테크노밸리12단지':'1'};
+const ZONES=[{k:'school',p:[-193,11],in:130,out:260,t:'학교 근처예요!',s:'경비실, 주차장을 지나 강당(PAC) 문으로 들어가요',n:[659,784,988],v:[200,100,200]},
+ {k:'gym',p:[-29, 5.2],in:24,out:90,t:'체육관 & 행정동 문 앞이에요!',s:'1층처럼 보여도 지하 1층(B1)이에요. 안으로 쭉 들어오면 AB101',n:[784,988,1175,1568],v:[300,100,300,100,500]}];
+const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
+function chime(n){if(!ac)return;const t0=ac.currentTime+.03;n.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=t0+i*.17;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.45,t+.015);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.65)})}
+function toast(t,u){$('tt').textContent=t;$('ts').textContent=u;$('toast').hidden=true;void $('toast').offsetWidth;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6500)}
+function alertAt(z){if(!bell||film)return;toast(z.t,z.s);chime(z.n);try{navigator.vibrate?.(z.v)}catch{}}
+// each zone rings once, and is armed again only after leaving it
+function zones(p,acc=0){let hit=null;for(const z of ZONES){const d=dist(p,z.p);if(!fired[z.k]&&d<z.in&&acc<=Math.max(z.in,50)){fired[z.k]=1;hit=z}else if(d>z.out+acc)fired[z.k]=0}if(hit)alertAt(hit)}
+const showBell=()=>$('bell').setAttribute('aria-checked',bell);
+function snap(p){let b=1e9,bs=0;for(let i=1;i<R.P.length;i++){const a=R.P[i-1],c=R.P[i],l=R.L[i]-R.L[i-1]||1,k=cl(((p[0]-a[0])*(c[0]-a[0])+(p[1]-a[1])*(c[1]-a[1]))/(l*l)),d=dist(p,[mix(a[0],c[0],k),mix(a[1],c[1],k)]);if(d<b){b=d;bs=R.L[i-1]+k*l}}return[b,bs]}
+function onFix(o){const p=[(o.coords.longitude-127.3995)*89590,(o.coords.latitude-36.4161)*110950],acc=o.coords.accuracy||0,first=!live;live={p,acc,far:p[0]<-985||p[0]>805||p[1]<-765||p[1]>965};if(!watch&&watch!==0)return;zones(p,acc);playing=false;
+ if(live.far){mode='over';return}
+ let[d,q]=snap(p);if(first||d>Math.max(35,acc)){route(p);START={...START,n:'내 위치'};[d,q]=snap(p)}live.s=q;mode='drive';if(first)s=q}
+function stopGps(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;live=null;lock?.release?.().catch(()=>{});lock=null;$('gps').setAttribute('aria-pressed',false)}
+function startGps(){wake();pick(false);playing=false;fired={};toast('내 위치를 찾는 중','위치 사용을 허용해 주세요. 화면을 켜 두면 도착할 때 알려줘요');$('gps').setAttribute('aria-pressed',true);
+ watch=navigator.geolocation.watchPosition(onFix,e=>{if(e.code==1||!live){stopGps();toast('위치를 쓸 수 없어요',e.code==1?'브라우저 설정에서 위치를 허용해 주세요':'하늘이 보이는 곳에서 다시 눌러 주세요')}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+ navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})}
+addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!=null)navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})});
+const CARS=[['현대프리미엄아울렛',-100,669],['호반써밋그랜드파크',-548,-117],['청벽산공원네거리',590,-352],['테크노밸리 6·10단지',-669,465]];
+const KK='https://map.kakao.com/link/';let opts=[];
+function begin(o){if(watch!=null)stopGps();fired={};pick(false);playing=false;mode='over';START=o;route(o.p);$('fromt').textContent=o.n;$('fromk').textContent=way=='bus'?'하차':'출발';const bus=way=='bus';$('link').textContent=bus?'버스 번호 보기':way=='car'?'카카오 내비':'카카오 GPS';$('link').href=bus?KK+'map/'+encodeURIComponent(o.n+' 정류장')+','+(36.4161+o.p[1]/110950)+','+(127.3995+o.p[0]/89590):KK+'to/'+encodeURIComponent('TCIS 징검다리')+',36.41596,127.39900';
+ o.note=bus?(BUS[o.n]?'버스 '+BUS[o.n]+' (정류장 '+o.id+')':'정류장 번호 '+(o.id||'없음')+', 용산2로 77'):way=='car'?'정문 옆 학교 주차장에 세우고 걸어와요.':'매주 일요일 11:15, 용산2로 77'}
+function setWay(w){if(watch!=null)stopGps();way=w;for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m==w);solve();
+ opts=w=='bus'?stops.map(o=>({...o,len:G.get(near(o.p)).d})).sort((a,b)=>a.len-b.len).slice(0,8).map(o=>({...o,t:o.n+' ('+o.id+')'})):(w=='car'?CARS:STARTS).map(o=>({t:o[0],n:o[0],p:[o[1],o[2]]}));
+ begin(opts[0])}
+function jump(to){if(watch!=null)stopGps();mode='drive';playing=false;s=cl(to,0,R.len)}
+if(!film){
+ showBell();
+ $('bell').onclick=()=>{bell=!bell;try{localStorage.setItem('bell',bell?'on':'off')}catch{}showBell();if(bell){wake();toast('도착 알림을 켰어요','학교 근처와 체육관 앞에서 소리와 진동으로 알려줘요');chime([784,1175]);try{navigator.vibrate?.(150)}catch{}}else $('toast').hidden=true};
+ $('vid').onclick=()=>{playing=false;$('dlg').showModal();$('mv').play().catch(()=>{})};$('vx').onclick=()=>{$('mv').pause();$('dlg').close()};$('dlg').onclose=()=>$('mv').pause();$('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};
+ $('gps').onclick=()=>{if(watch!=null){stopGps();s=0;mode='over';setWay(way)}else startGps()};
+ $('setb').onclick=()=>$('set').showModal();
+ for(const d of document.querySelectorAll('.sheet'))d.onclick=e=>{if(e.target==d||e.target.closest('[data-x]'))d.close()};
+ // send my position once: read on tap, shown first, sent only by the visitor's own share sheet, never stored
+ let sending=false,msg='',ask=0;try{sending=localStorage.getItem('send')=='on'}catch{}
+ const canGeo=window.top===window&&isSecureContext&&!!navigator.geolocation,showSend=()=>{$('sendsw').hidden=!canGeo;$('sendsw').setAttribute('aria-checked',sending);$('send').hidden=!(canGeo&&sending)};showSend();
+ $('sendsw').onclick=()=>{sending=!sending;try{localStorage.setItem('send',sending?'on':'off')}catch{}showSend()};
+ const shs=(h,t,ok)=>{$('shh').textContent=h;$('sht').textContent=t;$('shgo').hidden=!ok||!navigator.share;$('shcp').hidden=!ok};
+ $('send').onclick=()=>{const id=++ask;msg='';shs('위치 찾는 중','위치 사용을 허용해 주세요.',0);$('share').showModal();
+  navigator.geolocation.getCurrentPosition(o=>{if(id!=ask)return;const a=o.coords.latitude,b=o.coords.longitude,q=[(b-127.3995)*89590,(a-36.4161)*110950],d=dist(q,END),m=Math.max(5,Math.ceil((o.coords.accuracy||0)/5)*5);
+   msg='나 지금 여기야! AB101까지 직선 '+(d<1000?Math.round(d/10)*10+'m':(d/1000).toFixed(1)+'km')+'\n'+KK+'map/'+encodeURIComponent('내 위치')+','+a.toFixed(5)+','+b.toFixed(5);
+   shs('이 위치를 보낼까요?','AB101까지 직선 '+(d<1000?Math.round(d/10)*10+'m':(d/1000).toFixed(1)+'km')+', 오차 약 '+m+'m\n받을 사람은 다음 화면에서 골라요. 아는 사람에게만 보내세요.',1)},
+   e=>{if(id==ask)shs('위치를 쓸 수 없어요',e.code==1?'브라우저 설정에서 위치를 허용해 주세요.':'하늘이 보이는 곳에서 다시 눌러 주세요.',0)},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
+ $('share').onclose=()=>{ask++;msg=''};
+ $('shgo').onclick=()=>navigator.share({text:msg}).then(()=>$('share').close()).catch(()=>{});
+ $('shcp').onclick=()=>navigator.clipboard.writeText(msg).then(()=>{$('share').close();toast('복사했어요','카톡이나 문자에 붙여넣어 보내세요')}).catch(()=>{$('sht').textContent=msg});
+ // location is blocked inside embedded frames, so the button appears only on a real site
+ if(window.top===window&&isSecureContext&&navigator.geolocation)$('gps').hidden=false;
+ $('play').onclick=()=>{wake();moved=true;pick(false);if(watch!=null){stopGps();s=0;fired={}}if(playing){playing=false;return}if(s>=R.len-2){s=0;fired={};mode='over';return}mode='drive';playing=true};
+ $('seek').oninput=e=>{pick(false);jump(e.target.value/1000*R.len)};
+ $('next').onclick=()=>{pick(false);const t=R.turns.find(t=>t.s-22>s+3)||R.turns.at(-1);jump(t.end?R.len:t.s-22)};
+ $('prev').onclick=()=>{pick(false);const t=R.turns.filter(t=>!t.end&&t.s-22<s-3).at(-1);if(t)jump(t.s-22);else{s=0;mode='over';playing=false}};
+ for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>setWay(b.dataset.m);
+ // places people type or put on the map themselves, kept on this device only
+ let mine=[];try{mine=JSON.parse(localStorage.getItem('mine')||'[]').filter(o=>o.n&&o.p?.length==2)}catch{}
+ const keep=()=>{try{localStorage.setItem('mine',JSON.stringify(mine))}catch{}},key=t=>t.replace(/\s/g,'').toLowerCase(),far=p=>{const d=dist(p,END);return d<950?Math.round(d/50)*50+'m':(d/1000).toFixed(1)+'km'};
+ const row=(n,sub,fn,c)=>{const d=document.createElement('div'),b=document.createElement('button'),m=document.createElement('small');b.textContent=n;m.textContent=sub;if(sub)b.append(m);if(c)b.className=c;b.onclick=fn;d.append(b);return d},hd=t=>{const h=document.createElement('h3');h.textContent=t;return h};
+ const go=o=>{$('pickd').close();begin(o)},sub=o=>'AB101까지 직선 '+far(o.p);
+ function list(){const q=$('q').value.trim(),k=key(q),bus=way=='bus',out=[],has=o=>key(o.n).includes(k);
+  if(!bus){const M=mine.filter(o=>!k||has(o));if(M.length)out.push(hd('내 장소'),...M.map(o=>{const d=row(o.n,sub(o),()=>go({n:o.n,p:o.p,mine:o})),x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label',o.n+' 지우기');x.onclick=()=>{mine=mine.filter(z=>z!=o);keep();list()};d.append(x);return d}))}
+  if(k){const src=bus?stops.map(o=>({...o,t:o.n+' ('+o.id+')'})):[...spots,...stops.map(o=>({n:o.n+' 정류장',p:o.p}))],f=src.filter(o=>has(o)||o.id==k).sort((a,b)=>key(b.n).startsWith(k)-key(a.n).startsWith(k)||dist(a.p,END)-dist(b.p,END)).slice(0,12);
+   if(f.length)out.push(hd(bus?'정류장':'찾은 장소'),...f.map(o=>row(o.t||o.n,sub(o),()=>go({...o}))));
+   if(!bus)out.push(row('‘'+q+'’ 지도에서 직접 놓기','이 이름으로 내 장소에 저장해요',()=>{$('pickd').close();start(q)},'put'));else if(!f.length)out.push(hd('찾는 정류장이 없어요. 다른 이름으로 적어 보세요'))}
+  else{if(!bus)out.push(row('지도에서 직접 고르기','캐릭터를 원하는 곳에 놓아요',()=>{$('pickd').close();start('')},'put'));if(canGeo&&!bus)out.push(row('지금 내 위치에서','GPS로 안내해요',()=>{$('pickd').close();if(watch!=null)stopGps();startGps()}));out.push(hd(bus?'가까운 정류장':'추천'),...opts.map(o=>row(o.t,sub(o),()=>go(o))))}
+  $('res').replaceChildren(...out);$('res').scrollTop=0}
+ const start=n=>{if(watch!=null)stopGps();s=0;playing=false;mode='over';naming=n;picking=true;hint()};
+ $('from').onclick=()=>{pick(false);playing=false;$('q').value='';$('pkh').textContent=way=='bus'?'어디서 내려요?':'어디서 출발해요?';$('q').placeholder=way=='bus'?'정류장 이름이나 번호':'우리 집, 학교, 아파트 이름';list();$('pickd').showModal()};
+ $('q').oninput=list;$('q').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();$('res').querySelector('button:not(.del)')?.click()}};
+ // carry the character: press near it, or anywhere while choosing
+ const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},ground=(x,y)=>{const k=cam.d/cam.f;return[cl(cam.x+(x-cam.cx)*k,-985,805),cl(cam.y-(y-cam.cy)*k,-765,965)]};
+ const snapStop=p=>stops.reduce((a,b)=>dist(b.p,p)<dist(a.p,p)?b:a);
+ const place=p=>{let o;if(way=='bus'){o={...snapStop(p)}}else if(naming){let m=mine.find(z=>z.n==naming);if(m)m.p=p;else mine.unshift(m={n:naming,p});mine=mine.slice(0,12);keep();o={n:m.n,p,mine:m,fresh:1}}else if(START.fresh){START.mine.p=p;keep();o={...START,p}}else{const c=spots.reduce((a,b)=>dist(b.p,p)<dist(a.p,p)?b:a);o={n:dist(c.p,p)<60?c.n+' 근처':'내가 고른 곳',p}}
+  const saved=naming;moved=true;begin(o);if(saved)toast('‘'+saved+'’ 저장했어요','캐릭터를 다시 끌면 위치를 고칠 수 있어요')};
+ cv.onpointerdown=e=>{if(mode!='over'||view>.02||live||!R)return;const[x,y]=xy(e),q=proj(...R.P[0]),hit=Math.abs(x-q[0])<48&&y>q[1]-100&&y<q[1]+30;if(!hit&&!picking)return;drag={dx:hit?q[0]-x:0,dy:hit?q[1]-y:0};cv.setPointerCapture(e.pointerId);if(!hit)lift(x,y)};
+ const lift=(x,y)=>{drag.p=ground(x+drag.dx,y+drag.dy);route(drag.p);if(dist(R.P[0],drag.p)>.1){R.P.unshift(drag.p);R.L=R.L.map(v=>v);R.L.unshift(0)}};
+ cv.onpointermove=e=>{if(drag){lift(...xy(e));cv.style.cursor='grabbing'}else if(mode=='over'&&R&&view<.02){const[x,y]=xy(e),q=proj(...R.P[0]);cv.style.cursor=picking?'crosshair':Math.abs(x-q[0])<48&&y>q[1]-100&&y<q[1]+30?'grab':''}};
+ cv.onpointerup=e=>{if(!drag)return;const p=drag.p||(picking&&ground(...xy(e)));drag=null;cv.style.cursor='';if(p)place(p.map(Math.round))};cv.onpointercancel=()=>{drag=null;route(START.p)};
+}
+window.nav={get opts(){return opts},begin,get start(){return START},scr:()=>proj(...R.P[0]),fix:onFix,step,draw(){draw();ui()},frame(dt){step(dt);draw();ui()},go(){mode='drive';playing=true},get s(){return s},get R(){return R}};
+window.navReady=(async()=>{try{const[d]=await Promise.all([fetch('geo.json').then(r=>r.json()),new Promise((ok,no)=>{body.onload=ok;body.onerror=no;body.src='body.png'}),document.fonts.load('30px "Black Han Sans"','AB101')]);
+ tint=document.createElement('canvas');tint.width=body.width;tint.height=body.height;const q=tint.getContext('2d');
+ // cream cut-out edge so the walker reads on the red route
+ for(let i=0;i<12;i++)q.drawImage(body,4+Math.cos(i*.5236)*4,4+Math.sin(i*.5236)*4,body.width-8,body.height-8);const k=document.createElement('canvas');k.width=body.width;k.height=body.height;const z=k.getContext('2d');z.drawImage(body,0,0);z.globalCompositeOperation='source-in';z.fillStyle=D.GRN;z.fillRect(0,0,k.width,k.height);
+ q.globalCompositeOperation='source-in';q.fillStyle=D.CRM;q.fillRect(0,0,k.width,k.height);q.globalCompositeOperation='source-over';q.drawImage(k,4,4,body.width-8,body.height-8);
+ load(d);size();const ro=new ResizeObserver(size);ro.observe(cv);setWay('walk');
+ if(!film){let l=performance.now();const f=n=>{const idle=!drag&&!moving&&!playing&&watch==null&&(view==0||view==1)&&!$('seek').matches(':active');if(idle&&n-l<60){requestAnimationFrame(f);return}nav.frame(Math.min(.1,(n-l)/1000));l=n;requestAnimationFrame(f)};requestAnimationFrame(f)}
+ }catch(e){$('dist').textContent='지도를 못 불러왔어요';$('say').textContent='새로고침하거나 아래 지도 앱을 눌러요';throw e}})();
+}</script></body></html>
