@@ -34,7 +34,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 #dlg{border:0;padding:0;background:#0f3d24;border-radius:22px;overflow:hidden;width:min(94vw,calc(88dvh*.5625));max-width:none;max-height:none}#dlg::backdrop{background:#0b1a12cc}#dlg video{display:block;width:100%;aspect-ratio:9/16;background:#0f3d24}#vx{position:absolute;z-index:1;right:12px;top:12px;background:#fff6e6;color:#0f3d24;border-radius:99px}
 .sheet{border:0;border-radius:24px;padding:22px 18px 18px;width:min(92vw,400px);background:var(--card);color:var(--ink)}.sheet[open]{display:grid;gap:10px}.sheet::backdrop{background:#0b1a12b3}.sheet h2{font:400 28px/1.15 "Black Han Sans",sans-serif;margin:0 0 4px}.sheet p{margin:0 0 4px;font-weight:700;white-space:pre-line}#from{flex:1;display:flex;align-items:center;gap:8px;text-align:left;overflow:hidden}#fromk{flex:none;background:var(--grn);color:#fff6e6;border-radius:8px;padding:2px 7px;font-weight:700;display:block!important}#fromt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #q{font:700 18px "IBM Plex Sans KR",sans-serif;width:100%;min-height:52px;border:3px solid var(--grn);border-radius:14px;padding:0 14px;background:light-dark(#fff,#0d1f15);color:var(--ink)}#q::placeholder{color:var(--dim);opacity:1}#res{display:grid;gap:6px;max-height:min(46dvh,380px);overflow:auto;align-content:start}#res h3{font-size:14px;margin:6px 2px 0;color:var(--dim)}#res div{display:flex;gap:6px}#res button{flex:1;text-align:left;padding:8px 14px;line-height:1.3}#res button small{display:block;text-align:left}#res .del{flex:0 0 46px;text-align:center;padding:0}#res .put{background:var(--grn);color:#fff6e6}#res .put small{color:#d9e8d2}
-.sheet .ok{background:var(--red);color:#fff6e6}
+.kk{grid-template-columns:1fr;display:grid!important;gap:10px!important}.kk b{overflow-wrap:anywhere}.kk .kn{font-size:14px;color:var(--dim);margin:0}#res .kk button{text-align:center;flex:none}.kgo{display:grid;place-items:center;min-height:56px;border-radius:14px;background:#ffd45c;color:#1c2b20;font-weight:700;font-size:18px;text-decoration:none}.sheet .ok{background:var(--red);color:#fff6e6}
 .sw{display:flex;align-items:center;gap:14px;text-align:left;padding:13px 14px;font-weight:500;font-size:15px;line-height:1.4}.sw span{flex:1}.sw strong{display:block;font-size:18px}.sw i{flex:none;width:54px;height:32px;border-radius:99px;background:#8a9a86;position:relative}.sw i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff}.sw[aria-checked=true] i{background:#2b8a53}.sw[aria-checked=true] i::after{left:26px}
 #toast{position:absolute;z-index:3;top:144px;left:12px;right:12px;max-width:460px;margin:auto;background:#ffd45c;color:#0f3d24;border-radius:20px;padding:14px 18px;display:grid;gap:2px;box-shadow:0 6px 0 #b98a14}#toast b{font-size:25px;line-height:1.15}#toast span{font-weight:700}
 @media(min-width:820px){#toast{left:20px;right:auto;width:400px;margin:0;top:140px}}
@@ -59,7 +59,7 @@ small{font-size:13px;color:var(--dim);text-align:center}small a{color:inherit}
 <button class="sw" id="sendsw" role="switch" aria-checked="false" hidden><span><strong>위치 보내기</strong>켜면 지도에 ‘위치 보내기’ 버튼이 나와요. 내가 누를 때만 한 번 보내요</span><i></i></button>
 <button class="ok" data-x>닫기</button></dialog>
 <dialog id="pickd" class="sheet" aria-labelledby="pkh"><h2 id="pkh">어디서 출발해요?</h2>
-<input id="q" type="text" enterkeyhint="search" autocomplete="off" maxlength="20" aria-labelledby="pkh">
+<input id="q" type="text" enterkeyhint="search" autocomplete="off" maxlength="50" aria-labelledby="pkh">
 <div id="res"></div><button data-x>닫기</button></dialog>
 <dialog id="share" class="sheet" aria-labelledby="shh"><h2 id="shh">위치 찾는 중</h2><p id="sht"></p>
 <button class="ok" id="shgo">카톡이나 문자로 보내기</button><button id="shcp">글 복사하기</button><button data-x>닫기</button></dialog>
@@ -275,15 +275,22 @@ if(!film){
  const keep=()=>{try{localStorage.setItem('mine',JSON.stringify(mine))}catch{}},key=t=>t.replace(/\s/g,'').toLowerCase(),far=p=>{const d=dist(p,END);return d<950?Math.round(d/50)*50+'m':(d/1000).toFixed(1)+'km'};
  const row=(n,sub,fn,c)=>{const d=document.createElement('div'),b=document.createElement('button'),m=document.createElement('small');b.textContent=n;m.textContent=sub;if(sub)b.append(m);if(c)b.className=c;b.onclick=fn;d.append(b);return d},hd=t=>{const h=document.createElement('h3');h.textContent=t;return h};
  const go=o=>{$('pickd').close();begin(o)},sub=o=>'AB101까지 직선 '+far(o.p);
+ // typed addresses go to KakaoMap: its link takes the arrival point only, so the address is copied for pasting
+ const isAddr=t=>/[가-힣]+\d*(로|길|동|리|가)\s*\d+/.test(t)||/[가-힣]+(시|군|구|읍|면)\s+[가-힣]/.test(t);
+ function toKakao(q){const b=document.createElement('div'),p=document.createElement('p'),a=document.createElement('a'),c=document.createElement('button');b.className='kk';
+  const say=ok=>{p.replaceChildren(Object.assign(document.createElement('b'),{textContent:'‘'+q+'’'}),ok?' 주소를 복사했어요.\n카카오맵이 열리면 출발 칸에 붙여넣어 주세요. 도착은 학교 정문으로 채워져 있어요.':'\n카카오맵이 열리면 출발 칸에 이 주소를 적어 주세요. 도착은 학교 정문으로 채워져 있어요.')};
+  a.className='kgo';a.target='_blank';a.rel='noopener';a.textContent='카카오맵 열기';a.href=KK+'to/'+encodeURIComponent('대전외국인학교 정문')+',36.41622,127.39752';
+  c.textContent='다시 고르기';c.onclick=list;const n=document.createElement('p');n.className='kn';n.textContent='정문에 도착하면 이 앱에서 AB101까지 안내해요.';b.append(p,a,n,c);say(false);$('res').replaceChildren(b);$('q').blur();a.focus();
+  navigator.clipboard?.writeText(q).then(()=>say(true)).catch(()=>{})}
  function list(){const q=$('q').value.trim(),k=key(q),bus=way=='bus',out=[],has=o=>key(o.n).includes(k);
   if(!bus){const M=mine.filter(o=>!k||has(o));if(M.length)out.push(hd('내 장소'),...M.map(o=>{const d=row(o.n,sub(o),()=>go({n:o.n,p:o.p,mine:o})),x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label',o.n+' 지우기');x.onclick=()=>{mine=mine.filter(z=>z!=o);keep();list()};d.append(x);return d}))}
   if(k){const src=bus?stops.map(o=>({...o,t:o.n+' ('+o.id+')'})):[...spots,...stops.map(o=>({n:o.n+' 정류장',p:o.p}))],f=src.filter(o=>has(o)||o.id==k).sort((a,b)=>key(b.n).startsWith(k)-key(a.n).startsWith(k)||dist(a.p,END)-dist(b.p,END)).slice(0,12);
    if(f.length)out.push(hd(bus?'정류장':'찾은 장소'),...f.map(o=>row(o.t||o.n,sub(o),()=>go({...o}))));
-   if(!bus)out.push(row('‘'+q+'’ 지도에서 직접 놓기','이 이름으로 내 장소에 저장해요',()=>{$('pickd').close();start(q)},'put'));else if(!f.length)out.push(hd('찾는 정류장이 없어요. 다른 이름으로 적어 보세요'))}
+   const kk=row('‘'+q+'’에서 카카오맵 길찾기','먼 곳이나 집 주소에서 출발할 때',()=>toKakao(q),'put'),ad=isAddr(q);if(ad)out.unshift(kk);if(!bus)out.push(row('‘'+q.slice(0,20).trim()+'’ 지도에서 직접 놓기','이 이름으로 내 장소에 저장해요',()=>{$('pickd').close();start(q.slice(0,20).trim())},ad?'':'put'));else if(!f.length&&!ad)out.push(hd('찾는 정류장이 없어요. 다른 이름으로 적어 보세요'));if(!ad)out.push((kk.firstChild.className='',kk))}
   else{if(!bus)out.push(row('지도에서 직접 고르기','캐릭터를 원하는 곳에 놓아요',()=>{$('pickd').close();start('')},'put'));if(canGeo&&!bus)out.push(row('지금 내 위치에서','GPS로 안내해요',()=>{$('pickd').close();if(watch!=null)stopGps();startGps()}));out.push(hd(bus?'가까운 정류장':'추천'),...opts.map(o=>row(o.t,sub(o),()=>go(o))))}
   $('res').replaceChildren(...out);$('res').scrollTop=0}
  const start=n=>{if(watch!=null)stopGps();s=0;playing=false;mode='over';naming=n;picking=true;hint()};
- $('from').onclick=()=>{pick(false);playing=false;$('q').value='';$('pkh').textContent=way=='bus'?'어디서 내려요?':'어디서 출발해요?';$('q').placeholder=way=='bus'?'정류장 이름이나 번호':'우리 집, 학교, 아파트 이름';list();$('pickd').showModal()};
+ $('from').onclick=()=>{pick(false);playing=false;$('q').value='';$('pkh').textContent=way=='bus'?'어디서 내려요?':'어디서 출발해요?';$('q').placeholder=way=='bus'?'정류장 이름, 집 주소':'장소 이름, 집 주소';list();$('pickd').showModal()};
  $('q').oninput=list;$('q').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();$('res').querySelector('button:not(.del)')?.click()}};
  // carry the character: press near it, or anywhere while choosing
  const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},ground=(x,y)=>{const k=cam.d/cam.f;return[cl(cam.x+(x-cam.cx)*k,-985,805),cl(cam.y-(y-cam.cy)*k,-765,965)]};
